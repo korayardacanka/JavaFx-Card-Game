@@ -155,8 +155,7 @@ public class Shop {
                 availableShopCards.add(card);
                 shopCardButtons.add(btn);
                 btn.setOnAction(e -> {
-                    if (game.getPlayer().spendGold(card.getPrice())) {
-                        game.getPlayer().addToDeck(card);
+                    if (purchaseCard(game, card)) {
                         info.setText(card.getName() + " added to your deck.");
                         updateGoldLabel(goldLabel, game);
                         onGameStateChanged.run();
@@ -285,6 +284,14 @@ public class Shop {
             game.clearCurrentBossRelics();
             stage.close();
         }
+    }
+
+    static boolean purchaseCard(Game game, Card card) {
+        if (!game.getPlayer().spendGold(card.getPrice())) {
+            return false;
+        }
+        game.getPlayer().addToDeck(card);
+        return true;
     }
 
     static boolean hasPurchasableBossRelic(Game game) {

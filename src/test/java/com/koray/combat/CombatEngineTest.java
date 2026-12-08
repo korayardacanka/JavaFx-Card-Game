@@ -3,13 +3,16 @@ package com.koray.combat;
 import com.koray.cards.Card;
 import com.koray.cards.CardFactory;
 import com.koray.cards.DamageEffect;
+import com.koray.cards.PoisonEffect;
 import com.koray.core.DeckManager;
 import com.koray.core.Game;
 import com.koray.core.RewardSystem;
 import com.koray.enemies.Enemy;
 import com.koray.enemies.EnemyFactory;
 import com.koray.events.EventBus;
+import com.koray.relics.ExecutionerRelic;
 import com.koray.relics.ThornRelic;
+import com.koray.relics.VampireRelic;
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -62,6 +65,76 @@ public class CombatEngineTest {
         assertEquals(2, game.getLevel());
         assertEquals(initialGold + 13, game.getPlayer().getGold());
         assertEquals(CombatEngine.BattleState.PLAYER_TURN, engine.getState());
+    }
+
+    @Test
+    public void poisonCardAppliesItsEffectThroughCombatAndDamagesOnEnemyTurn() {
+        Game game = newGame();
+        Enemy enemy = game.getEnemy();
+        int hpBefore = enemy.getHp();
+        Card poison = CardFactory.make("Poison", 1, 15, 1, new PoisonEffect(3));
+        game.getPlayer().addToHand(poison);
+        CombatEngine engine = new CombatEngine(game, new DeckManager(game), new CombatListener() {});
+
+        engine.playCard(poison);
+
+        assertEquals(3, enemy.getPoisonStacks());
+        assertEquals(hpBefore, enemy.getHp());
+        assertTrue(game.getPlayer().getDiscard().contains(poison));
+
+        engine.endTurn();
+
+        assertEquals(hpBefore - 3, enemy.getHp());
+    }
+
+    @Test
+    public void poisonCardCanKillTargetAndCompleteTheCombat() {
+        Game game = newGame();
+        Enemy target = enemyWithHp(3);
+        game.setEnemy(target);
+        game.getPlayer().addToHand(
+            CardFactory.make("Poison", 1, 15, 1, new PoisonEffect(3)));
+        int initialGold = game.getPlayer().getGold();
+        CombatEngine engine = new CombatEngine(game, new DeckManager(game), new CombatListener() {});
+
+        engine.playCard(game.getPlayer().getHand().get(0));
+        engine.endTurn();
+
+        assertEquals(0, target.getHp());
+        assertEquals(2, game.getLevel());
+        assertEquals(initialGold + 13, game.getPlayer().getGold());
+        assertEquals(CombatEngine.BattleState.PLAYER_TURN, engine.getState());
+    }
+
+    @Test
+    public void zeroAndNegativeDamageCardEffectsDoNotDamageTheEnemy() {
+        Game game = newGame();
+        int hpBefore = game.getEnemy().getHp();
+        CombatEngine engine = new CombatEngine(game, new DeckManager(game), new CombatListener() {});
+
+        engine.playCard(card("Zero damage", 0));
+        engine.playCard(CardFactory.make("Negative damage", 1, 1, 1,
+            new DamageEffect(-5)));
+
+        assertEquals(hpBefore, game.getEnemy().getHp());
+    }
+
+    @Test
+    public void multipleRelicsApplyDuringTheSameCardAttack() {
+        Game game = newGame();
+        game.setEnemy(enemyWithHp(15));
+        game.getPlayer().takeDamage(50);
+        game.addOwnedRelic(new ExecutionerRelic());
+        game.addOwnedRelic(new VampireRelic(0.20));
+        Card card = card("Strike", 5);
+        game.getPlayer().addToHand(card);
+        CombatEngine engine = new CombatEngine(game, new DeckManager(game), new CombatListener() {});
+
+        engine.playCard(card);
+
+        assertEquals(8, game.getEnemy().getHp());
+        assertEquals(51, game.getPlayer().getHp());
+        assertEquals("🪓 +2 execute  🧛 +1 HP", game.getEventLog().toDisplayString());
     }
 
     @Test

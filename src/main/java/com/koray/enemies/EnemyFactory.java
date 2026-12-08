@@ -32,6 +32,9 @@ public class EnemyFactory {
      * @return a ready-to-use Enemy instance
      */
     public static Enemy createEnemy(int level) {
+        if (level < 1) {
+            throw new IllegalArgumentException("level must be at least 1");
+        }
 
         int family = Math.min(GameRules.tierForLevel(level), FAMILIES.length - 1);
         int phase = (level - 1) % GameRules.LEVELS_PER_TIER;

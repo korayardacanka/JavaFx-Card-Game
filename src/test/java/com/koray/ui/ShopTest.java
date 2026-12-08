@@ -1,5 +1,8 @@
 package com.koray.ui;
 
+import com.koray.cards.Card;
+import com.koray.cards.CardFactory;
+import com.koray.cards.DamageEffect;
 import com.koray.core.DeckManager;
 import com.koray.core.Game;
 import com.koray.relics.BloodPactRelic;
@@ -10,6 +13,29 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class ShopTest {
+
+    @Test
+    public void buyingCardSpendsGoldAndAddsCardToDeck() {
+        Game game = new Game();
+        Card card = CardFactory.make("Shop card", 1, 50, 1, new DamageEffect(5));
+
+        assertTrue(Shop.purchaseCard(game, card));
+
+        assertEquals(0, game.getPlayer().getGold());
+        assertEquals(1, game.getPlayer().getDeck().size());
+        assertTrue(game.getPlayer().getDeck().contains(card));
+    }
+
+    @Test
+    public void cardPurchaseWithInsufficientGoldLeavesGoldAndDeckUnchanged() {
+        Game game = new Game();
+        Card card = CardFactory.make("Expensive card", 1, 51, 1, new DamageEffect(5));
+
+        assertFalse(Shop.purchaseCard(game, card));
+
+        assertEquals(50, game.getPlayer().getGold());
+        assertTrue(game.getPlayer().getDeck().isEmpty());
+    }
 
     @Test
     public void warnsOnlyWhenAnUnownedBossRelicIsPurchasable() {

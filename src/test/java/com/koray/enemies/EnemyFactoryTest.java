@@ -5,8 +5,16 @@ import com.koray.relics.BloodPactRelic;
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 public class EnemyFactoryTest {
+
+    @Test
+    public void rejectsZeroAndNegativeLevels() {
+        assertInvalidLevel(0);
+        assertInvalidLevel(-1);
+        assertInvalidLevel(Integer.MIN_VALUE);
+    }
 
     @Test
     public void assignsFourFamiliesAndFivePhasesThroughLevelTwenty() {
@@ -65,6 +73,15 @@ public class EnemyFactoryTest {
         assertEquals(5, game.getPlayer().getHp());
         assertEquals(7, game.getMaxEnergy());
         assertTrue(game.getEventLog().toDisplayString().contains("+2 Max Energy"));
+    }
+
+    private static void assertInvalidLevel(int level) {
+        try {
+            EnemyFactory.createEnemy(level);
+            fail("Expected an invalid level to be rejected: " + level);
+        } catch (IllegalArgumentException expected) {
+            assertEquals("level must be at least 1", expected.getMessage());
+        }
     }
 
 }
