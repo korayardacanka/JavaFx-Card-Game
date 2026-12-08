@@ -111,7 +111,7 @@ public class Player {
      *         false if insufficient energy (no change)
      */
     public boolean spendEnergy(int cost) {
-        if (energy < cost) return false;
+        if (cost < 0 || energy < cost) return false;
         energy -= cost;
         return true;
     }
@@ -150,7 +150,7 @@ public class Player {
      *         false if insufficient gold (no change)
      */
     public boolean spendGold(int amount) {
-        if (gold < amount) return false;
+        if (amount < 0 || gold < amount) return false;
         gold -= amount;
         return true;
     }

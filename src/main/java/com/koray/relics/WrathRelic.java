@@ -34,7 +34,7 @@ public class WrathRelic extends RelicItem {
      */
     @Override
     public void applyPassive(Player player, Game game) {
-        if (player.getHp() < player.getMaxHp() / 2) {
+        if (player.getHp() * 2 < player.getMaxHp()) {
             player.addEnergy(bonusEnergy);
         }
     }
